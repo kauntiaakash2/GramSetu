@@ -1,0 +1,4 @@
+# Five-minute demo
+Seed two buyers, two FPOs (one for isolation tests), five contributing farmers and synthetic orders. Show buyer requesting 500 kg tomato at ₹20/kg, coordinator confirming and allocating 150/120/100/80/50 kg. Compare ₹17/kg net vs ₹16 trader. Disconnect browser, capture collection, reload, reconnect and show one synchronized record. Dispatch online, accept all, report ₹4,000 and ₹6,000 external payments, acknowledge each, record five payouts and close. Separate scenario rejects 50 kg and recalculates ₹15/kg; show dispute and no misleading profit claim. Display actual versus estimated metrics. Explain payment is simulated record only, no funds moved. Keep local fallback and pre-seeded scenario; never present pre-seeded data as field results.
+
+Also show the separate 450 kg rejection fixture from TESTING.md with a payout hold.

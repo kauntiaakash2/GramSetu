@@ -1,0 +1,24 @@
+# Architecture decision records
+| ID | Decision | Rationale / tradeoff |
+|---|---|---|
+| ADR-01 | Modular monolith | Simpler deployment and atomic transactions; scale later |
+| ADR-02 | PostgreSQL authoritative | Strong relational constraints; offline writes require reconciliation |
+| ADR-03 | Offline drafts only | Prevent conflicting final commitments and financial writes |
+| ADR-04 | External payment records | No custody or payment gateway dependency; manual acknowledgement |
+| ADR-05 | Deterministic pricing | Explainable and testable; no ML training data |
+| ADR-06 | One shipment/order | Limits complexity; multi-shipment deferred |
+| ADR-07 | Local demo adapter | Reproducible without credentials; must never run in production |
+| ADR-08 | Bihar/tomato provisional | Research-backed scope; field access may change |
+Append dated decisions with alternatives, consequences and approval status.
+
+## 2026-12-18 · Phase 00 contract review
+
+The requested baseline is ADR-01 through ADR-08 and the version-one contracts in API.md, DATABASE.md, BUSINESS_LOGIC.md, SECURITY.md and OFFLINE_SYNC.md. The user authorized specification work only. The review identified rounding, cost, traceability, permissions and dispatch gaps.
+
+The build uses React/TypeScript/Vite, Tailwind and shadcn/ui, TanStack Query, React Hook Form/Zod, i18next, Dexie and Workbox. FastAPI owns business writes through SQLAlchemy and Alembic on PostgreSQL. Hosted auth and private storage use Supabase when configured. The local Compose demo uses isolated auth and private storage, two unrelated buyer/FPO pairs and five contributing farmers. The larger PRD pilot population is a field hypothesis. No field data or external funds enter the prototype.
+
+Confirmed terms precede allocation. Quality verification uses graded, measured and eligible collection quantities before one online dispatch. Buyer acceptance accounts for each shipped line. Offline records are drafts until acknowledged by the server. Payments and payouts record external events. Closure requires acknowledged buyer dues, reconciled entitlements and resolved disputes. UUIDs, integer grams and paise, UTC timestamps, server-side membership checks, version checks, row locks and atomic audit entries apply throughout.
+
+## 2026-12-19 · Approved specification amendments
+
+Accepted A1–A7. BUSINESS_LOGIC and TESTING define the rounding boundaries and three economics scenarios. DATABASE and API specify immutable shipment lines and audited actual costs. SECURITY limits administrators to scoped audit and dispute actions. OFFLINE_SYNC requires authoritative online dispatch validation. Phase 01 migrations cover identity, organization ownership, farmer registry and audit records; transaction aggregates arrive with their phases.
