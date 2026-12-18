@@ -22,3 +22,7 @@ Confirmed terms precede allocation. Quality verification uses graded, measured a
 ## 2026-12-19 · Approved specification amendments
 
 Accepted A1–A7. BUSINESS_LOGIC and TESTING define the rounding boundaries and three economics scenarios. DATABASE and API specify immutable shipment lines and audited actual costs. SECURITY limits administrators to scoped audit and dispute actions. OFFLINE_SYNC requires authoritative online dispatch validation. Phase 01 migrations cover identity, organization ownership, farmer registry and audit records; transaction aggregates arrive with their phases.
+
+## 2026-12-19 · Foundation implementation
+
+Used the approved native PostgreSQL option with a private Unix socket and OS peer authentication. The default system cluster lacks a role for this WSL user. The isolated cluster permits clean migration and repeatable integration checks without privileged installation or changes to the system service. Compose remains an alternative for machines with Docker. Foundation creates the ownership and audit schema; monetary amounts, signed outcomes and shipment quantities enter through migrations in the transaction phases. Local account passwords derive separately per synthetic account from a randomly generated machine-local secret. Hosted mode exposes only the verified-bearer path.

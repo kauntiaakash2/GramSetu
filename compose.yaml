@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:14
+    environment:
+      POSTGRES_USER: gramsetu
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?generate .env first}
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U gramsetu"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+  api:
+    build: ./backend
+    environment:
+      APP_ENV: local
+      AUTH_MODE: demo
+      DEMO_SECRET: ${DEMO_SECRET:?generate .env first}
+      DATABASE_URL: postgresql+psycopg://gramsetu:${POSTGRES_PASSWORD}@db/gramsetu
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh","-ec","alembic upgrade head && python -m app.seed && exec uvicorn app.main:create_app --factory --host 0.0.0.0 --no-access-log"]
+    volumes: [evidence:/srv/private]
+    ports: ["127.0.0.1:8000:8000"]
+  web:
+    build: ./frontend
+    ports: ["127.0.0.1:5173:5173"]
+volumes:
+  database:
+  evidence:

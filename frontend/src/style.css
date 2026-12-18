@@ -1,0 +1,43 @@
+@import "tailwindcss";
+body {
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+  color: #1c2922;
+  background: #f4f5ed;
+}
+main {
+  max-width: 30rem;
+  margin: 10vh auto;
+  padding: 2rem;
+  background: white;
+  border-radius: 1rem;
+}
+h1 {
+  font-size: 1.6rem;
+  font-weight: 650;
+  margin-bottom: 1rem;
+}
+label,
+input,
+button {
+  display: block;
+  margin: 0.5rem 0;
+}
+input,
+button {
+  min-height: 3rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #526458;
+  border-radius: 0.4rem;
+}
+input {
+  width: 100%;
+}
+button {
+  background: #205c3b;
+  color: white;
+}
+[role="alert"] {
+  color: #852d29;
+}
