@@ -1,16 +1,19 @@
-# Phase 02 UI inventory
+# UI inventory
 
 | Route | Coordinator | Buyer | Restricted admin | Contents |
 |---|---|---|---|---|
 | /login | Public | Public | Public | Sign-in form, credentials validation, language selector and recovery messages |
 | / | Own workspace | Own workspace | Own workspace | Redirect from verified active membership |
-| /coordinator | Yes | Denied | Denied | Registry shortcut, organization membership and settings |
-| /buyer | Denied | Yes | Denied | Procurement availability, organization membership and settings |
+| /coordinator | Yes | Denied | Denied | Registry shortcut, incoming order summary, organization membership and settings |
+| /buyer | Denied | Yes | Denied | Procurement entry point, order summary, organization membership and settings |
 | /admin | Denied | Denied | Yes | Scope of administrative access, organization membership and settings |
 | /farmers | Yes | Denied | Denied | Authorized names and farmer IDs, page search, pagination and retry |
+| /orders | Incoming list | Own requests | Denied | Status filter, gross value, scoped pagination |
+| /orders/new | Denied | Yes | Denied | Eligible supplier and product, commercial terms, gross preview |
+| /orders/:id | Designated FPO only | Own buyer org only | Denied | Terms, status, authorized decisions and activity history |
 | /settings | Yes | Yes | Yes | Role, organization and user IDs, language, sign-out and membership selection when multiple memberships exist |
 
-Unknown authenticated URLs show a recovery link. Unauthenticated visits go to sign-in. The buyer procurement panel describes future availability. Order, fulfilment, analytics, payment, audit and synchronization controls are omitted.
+Unknown authenticated URLs show a recovery link. Unauthenticated visits go to sign-in. Buyers can submit procurement requests. Coordinators review incoming requests. Fulfilment, analytics, money movement and offline order mutation controls remain outside this phase.
 
 ## Shared presentation
 
@@ -31,3 +34,5 @@ The common, auth, navigation, dashboard, farmers, errors and accessibility names
 Representative screenshots are in docs/artifacts/phase02. The login, coordinator, buyer and registry screens each have a 390 px mobile and 1440 px desktop capture. registry-hi-360.png shows the Hindi registry at 360 px. Captures use synthetic records and an empty login form.
 
 Chromium browser checks cover five viewport sizes, keyboard submission, dialog focus, focus return, and registry reflow at 200% CSS zoom. Axe scans the implemented screens. Native screen readers, other browser engines, OS-level magnifiers and physical touch devices remain unverified.
+
+The procurement namespace supplies Phase 03 English/Hindi labels. Six order screenshots are under docs/artifacts/phase03. The order list uses the responsive table/card component. Reason and confirmation dialogs support keyboard input and announce failed mutations. Submitted and confirmed dashboard counts and gross amounts come from the server.

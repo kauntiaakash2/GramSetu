@@ -6,7 +6,10 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const out = resolve(root, "docs/artifacts/phase02");
+const out = resolve(
+  root,
+  process.env.GRAMSETU_SCREENSHOT_DIR ?? "docs/artifacts/phase02",
+);
 mkdirSync(out, { recursive: true });
 const req = createRequire(import.meta.url);
 const browser = await chromium.launch({

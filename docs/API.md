@@ -29,3 +29,24 @@ Per operation: operation_id, status applied/duplicate/conflict/invalid, server_v
 Dispatch checks expected version, synchronized collections, eligible grams and blocking conflicts in one online transaction and returns immutable shipment lines. Settlement uses confirmed actual farmer costs exactly once. Finalized costs require linked audited adjustments. Foundation exposes GET /health/live, GET /health/ready, POST /auth/demo, GET /me and GET /organizations/{org_id}/farmers (coordinator, paginated) under /api/v1.
 
 In local demo mode POST /auth/demo sets a 30-minute HttpOnly cookie scoped to /api/v1/auth/demo. POST /auth/demo/session returns the verified bearer token for that cookie. POST /auth/demo/logout expires it. Both require the configured UI Origin. These two routes are absent in hosted mode. Protected business endpoints continue to accept bearer authentication.
+
+## Phase 03 procurement
+
+All routes below use /api/v1 and verified bearer identity. X-Organization-ID selects one of the actor's current database memberships. Without this header a single membership is inferred; multiple memberships require selection (422). Supplier eligibility comes from buyer_suppliers. Buyer and coordinator order reads are scoped at the database query. Administrators receive 403, an unrelated participant receives 404 on an individual order, and an unauthenticated request receives 401.
+
+| Method and path | Caller and contract |
+|---|---|
+| GET /products | Participant. Active catalogue, localized names, grades and pricing unit. |
+| GET /suppliers | Buyer. IDs and names of allowlisted FPOs for the verified buyer organization. |
+| POST /orders | Buyer. Submit product_id, fpo_id, grade, requested_g, price_paise_per_kg, currency (INR), delivery_due, destination, payment_terms (BY_DUE_DATE) and payment_due. Returns the stored REQUESTED order with HTTP 201. |
+| GET /orders | Participant. Optional status, offset and limit. Returns items and scoped filtered total, sorted by creation time and UUID descending. |
+| GET /orders/summary | Participant. Per-status count, requested_g and gross_paise. Aggregate integer magnitudes are decimal strings to preserve precision across many orders. Missing status buckets represent zero. |
+| GET /orders/{id} | Participant. Terms, authoritative gross, parties, versions, actors, timestamps and terminal reason. |
+| GET /orders/{id}/history | Participant. Ordered events with actor, organization, timestamp, reason, request correlation and versioned state change. |
+| POST /orders/{id}/confirm | Designated coordinator. expected_version and terms_version. |
+| POST /orders/{id}/decline | Designated coordinator. expected_version and reason. |
+| POST /orders/{id}/cancel | Participating buyer or coordinator. expected_version and reason. |
+
+Catalogue, suppliers, history and order list accept offset >= 0 and limit 1–100. Every order mutation requires a UUID Idempotency-Key. Actor, verified organization, route, target and normalized body bind the replay result. Retry the same intent with the same key to receive the original acknowledgement. A reused key with changed intent, stale version or invalid transition returns 409. Refresh before making a new decision. Unknown request fields are rejected. A browser reload starts a new form; private order drafts and retry keys are held only in memory.
+
+Procurement mutations are limited to 120 attempts per verified actor per minute per API worker. A 429 response means to wait and retry the same intent with its existing key.

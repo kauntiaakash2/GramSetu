@@ -1,3 +1,9 @@
+import {
+  NewOrder,
+  OrderDetail,
+  Orders,
+  OrderSummary,
+} from "../features/orders/Orders";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   Link,
@@ -33,7 +39,6 @@ import {
   Button,
   Card,
   Connectivity,
-  Empty,
   ErrorState,
   IconButton,
   Language,
@@ -152,7 +157,7 @@ function Message({ missing = false }: { missing?: boolean }) {
     </>
   );
 }
-function Overview({ member }: { member: Member }) {
+function Overview({ member, user }: { member: Member; user: string }) {
   const { t } = useTranslation(),
     role = member.role;
   return (
@@ -193,7 +198,9 @@ function Overview({ member }: { member: Member }) {
             )}
           </h3>
           {role === "buyer" ? (
-            <Empty>{t("dashboard:upcoming")}</Empty>
+            <Link className="text-link" to="/orders/new">
+              {t("procurement:new")}
+            </Link>
           ) : (
             <p>
               {t(
@@ -217,6 +224,7 @@ function Overview({ member }: { member: Member }) {
           <Organization member={member} />
         </Card>
       </div>
+      {role !== "admin" && <OrderSummary member={member} user={user} />}
       <Link className="settings-row" to="/settings">
         <Settings />
         <div>
@@ -248,6 +256,11 @@ function Shell({ members, user }: { members: Member[]; user: string }) {
           {t("farmers:title")}
         </NavItem>
       </Permission>
+      {role !== "admin" && (
+        <NavItem to="/orders" icon={ShoppingBasket}>
+          {t("procurement:orders")}
+        </NavItem>
+      )}
       <NavItem to="/settings" icon={Settings}>
         {t("navigation:settings")}
       </NavItem>
@@ -261,11 +274,13 @@ function Shell({ members, user }: { members: Member[]; user: string }) {
     }
   };
   const label = t(
-    pathname === "/farmers"
-      ? "farmers:title"
-      : pathname === "/settings"
-        ? "navigation:settings"
-        : "navigation:overview",
+    pathname.startsWith("/orders")
+      ? "procurement:orders"
+      : pathname === "/farmers"
+        ? "farmers:title"
+        : pathname === "/settings"
+          ? "navigation:settings"
+          : "navigation:overview",
   );
   return (
     <div className="shell">
@@ -304,6 +319,36 @@ function Shell({ members, user }: { members: Member[]; user: string }) {
             </Alert>
           )}
           <Routes>
+            <Route
+              path="/orders"
+              element={
+                role === "admin" ? (
+                  <Message />
+                ) : (
+                  <Orders member={member} user={user} />
+                )
+              }
+            />
+            <Route
+              path="/orders/new"
+              element={
+                role === "buyer" ? (
+                  <NewOrder member={member} user={user} />
+                ) : (
+                  <Message />
+                )
+              }
+            />
+            <Route
+              path="/orders/:id"
+              element={
+                role === "admin" ? (
+                  <Message />
+                ) : (
+                  <OrderDetail member={member} user={user} />
+                )
+              }
+            />
             <Route path="/" element={<Navigate to={home} replace />} />
             {(["coordinator", "buyer", "admin"] as const).map((r) => (
               <Route
@@ -311,7 +356,7 @@ function Shell({ members, user }: { members: Member[]; user: string }) {
                 path={"/" + r}
                 element={
                   <Permission role={role} allowed={r} fallback={<Message />}>
-                    <Overview member={member} />
+                    <Overview member={member} user={user} />
                   </Permission>
                 }
               />

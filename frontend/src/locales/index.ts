@@ -2,6 +2,57 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 
 const en = {
+  procurement: {
+    orders: "Orders",
+    throttle: "Too many attempts. Wait a minute before trying again.",
+    incoming: "Incoming orders",
+    new: "New procurement request",
+    list: "View orders",
+    product: "Commodity",
+    supplier: "Supplier FPO",
+    buyer: "Buyer organization",
+    qty: "Quantity (kg)",
+    price: "Unit price (₹/kg)",
+    grade: "Quality grade",
+    delivery: "Delivery date",
+    destination: "Delivery destination",
+    payment: "Payment due date",
+    term: "Payment terms",
+    due: "Pay by due date",
+    preview: "Proposed gross value (preview)",
+    gross: "Order gross value",
+    submit: "Submit request",
+    REQUESTED: "Awaiting review",
+    CONFIRMED: "Confirmed",
+    CANCELLED: "Cancelled",
+    filter: "Order status",
+    all: "All statuses",
+    ref: "Order reference",
+    empty: "No matching orders.",
+    terms: "Commercial terms",
+    history: "Order activity",
+    confirm: "Confirm order",
+    cancel: "Cancel order",
+    decline: "Decline request",
+    commit:
+      "Confirmation records a commercial commitment at the displayed quantity and price.",
+    reason: "Reason",
+    next: "Ready for farmer allocation in Phase 04.",
+    submitted: "Request submitted",
+    declined: "Request declined",
+    cancelled: "Order cancelled",
+    confirmed: "Terms confirmed",
+    conflict:
+      "The order changed. Review the current version before trying again.",
+    invalid: "Check the value, precision and dates.",
+    choose: "Select an option",
+    summary: "Procurement summary",
+    confirmedGross: "Confirmed gross value",
+    proposedGross: "Requested gross value",
+    save: "Record decision",
+    activityOrg: "Acting organization",
+    unavailable: "No authorized product or supplier is available.",
+  },
   common: {
     brand: "GramSetu",
     tag: "Sold before it leaves the village.",
@@ -95,6 +146,55 @@ const en = {
   },
 };
 const hi: typeof en = {
+  procurement: {
+    orders: "ऑर्डर",
+    throttle: "बहुत अधिक प्रयास हुए हैं। एक मिनट बाद फिर कोशिश करें।",
+    incoming: "प्राप्त ऑर्डर",
+    new: "नई खरीद माँग",
+    list: "ऑर्डर देखें",
+    product: "उपज",
+    supplier: "आपूर्तिकर्ता एफपीओ",
+    buyer: "खरीदार संगठन",
+    qty: "मात्रा (किग्रा)",
+    price: "इकाई मूल्य (₹/किग्रा)",
+    grade: "गुणवत्ता श्रेणी",
+    delivery: "डिलीवरी की तारीख",
+    destination: "डिलीवरी का स्थान",
+    payment: "भुगतान की अंतिम तारीख",
+    term: "भुगतान की शर्तें",
+    due: "निर्धारित तारीख तक भुगतान",
+    preview: "प्रस्तावित सकल मूल्य (अनुमान)",
+    gross: "ऑर्डर का सकल मूल्य",
+    submit: "माँग भेजें",
+    REQUESTED: "समीक्षा की प्रतीक्षा",
+    CONFIRMED: "पुष्ट",
+    CANCELLED: "रद्द",
+    filter: "ऑर्डर की स्थिति",
+    all: "सभी स्थितियाँ",
+    ref: "ऑर्डर संदर्भ",
+    empty: "कोई मिलान करने वाला ऑर्डर नहीं है।",
+    terms: "व्यापार की शर्तें",
+    history: "ऑर्डर गतिविधि",
+    confirm: "ऑर्डर की पुष्टि करें",
+    cancel: "ऑर्डर रद्द करें",
+    decline: "माँग अस्वीकार करें",
+    commit: "पुष्टि से दिखाई गई मात्रा और कीमत पर व्यापारिक सहमति दर्ज होगी।",
+    reason: "कारण",
+    next: "चरण 04 में किसान आवंटन के लिए तैयार।",
+    submitted: "माँग भेजी गई",
+    declined: "माँग अस्वीकार हुई",
+    cancelled: "ऑर्डर रद्द हुआ",
+    confirmed: "शर्तों की पुष्टि हुई",
+    conflict: "ऑर्डर बदल गया है। फिर कोशिश करने से पहले वर्तमान विवरण देखें।",
+    invalid: "मान, दशमलव और तारीखों की जाँच करें।",
+    choose: "विकल्प चुनें",
+    summary: "खरीद सारांश",
+    confirmedGross: "पुष्ट सकल मूल्य",
+    proposedGross: "प्रस्तावित सकल मूल्य",
+    save: "निर्णय दर्ज करें",
+    activityOrg: "कार्यकारी संगठन",
+    unavailable: "कोई अधिकृत उपज या आपूर्तिकर्ता उपलब्ध नहीं है।",
+  },
   common: {
     brand: "GramSetu",
     tag: "गाँव से निकलने से पहले ही बिक्री।",
@@ -194,16 +294,14 @@ try {
 } catch {
   /* storage optional */
 }
-void i18n
-  .use(initReactI18next)
-  .init({
-    resources,
-    lng: preference,
-    fallbackLng: "en",
-    defaultNS: "common",
-    interpolation: { escapeValue: false },
-    initImmediate: false,
-  });
+void i18n.use(initReactI18next).init({
+  resources,
+  lng: preference,
+  fallbackLng: "en",
+  defaultNS: "common",
+  interpolation: { escapeValue: false },
+  initImmediate: false,
+});
 function apply(lng: string) {
   if (typeof document !== "undefined") document.documentElement.lang = lng;
   try {
@@ -227,3 +325,21 @@ export const formatDate = (d: Date) =>
     timeZone: "Asia/Kolkata",
   }).format(d);
 export default i18n;
+
+// Totals may exceed JavaScript's safe integer range across multiple orders.
+export function formatAggregate(value: string, unit: "INR" | "kg") {
+  const locale = i18n.language + "-IN",
+    scale = unit === "INR" ? 100n : 1000n,
+    amount = BigInt(value);
+  const whole = amount / scale,
+    fraction = String(amount % scale).padStart(unit === "INR" ? 2 : 3, "0");
+  if (unit === "INR")
+    return new Intl.NumberFormat(locale, { style: "currency", currency: "INR" })
+      .formatToParts(whole)
+      .map((p) => (p.type === "fraction" ? fraction : p.value))
+      .join("");
+  const digits = fraction.replace(/0+$/, "");
+  return (
+    new Intl.NumberFormat(locale).format(whole) + (digits ? "." + digits : "")
+  );
+}

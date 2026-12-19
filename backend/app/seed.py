@@ -6,7 +6,7 @@ from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert
 
 from .config import Settings
-from .db import engine_for, farmers, memberships, organizations
+from .db import engine_for, farmers, memberships, organizations, products, suppliers
 from .security import ACCOUNTS, Identity, fixture_id
 
 
@@ -49,6 +49,27 @@ def seed(settings: Settings):
                         "user_id": fixture_id("user:" + account),
                         "org_id": org_id,
                         "role": role,
+                    },
+                )
+            ensure(
+                db,
+                products,
+                {
+                    "id": fixture_id("product:tomato"),
+                    "name": "Tomato",
+                    "name_hi": "टमाटर",
+                    "unit": "kg",
+                    "grades": ["A", "B"],
+                    "active": True,
+                },
+            )
+            for suffix in ("a", "b"):
+                ensure(
+                    db,
+                    suppliers,
+                    {
+                        "buyer_org_id": fixture_id("org:buyer-" + suffix),
+                        "fpo_id": fixture_id("org:village-" + suffix),
                     },
                 )
             for number in range(1, 7):

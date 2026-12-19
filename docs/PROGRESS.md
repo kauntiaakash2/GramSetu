@@ -1,12 +1,12 @@
 # Progress
-Status: Phase 02 UI foundation verified on native PostgreSQL. Awaiting Phase 03 approval.
+Status: Phase 03 demand and confirmation gate passed on native PostgreSQL. Phase 04 awaits approval.
 
 | Phase | Status | Evidence |
 |---|---|---|
 | 00 Specification | Approved 2026-12-19 | Amended contract review in DECISIONS.md |
 | 01 Foundation | Passed on native PostgreSQL | Migration, isolation, auth, browser login and build results below |
 | 02 UI shell | Gate passed | Bilingual live workspaces, permission checks, responsive and accessibility results below |
-| 03 Orders | Pending | None |
+| 03 Orders | Gate passed | Migration 0003, golden two-account browser workflow, isolation, rollback and race tests |
 | 04 Allocation and pricing | Pending | None |
 | 05 Fulfilment | Pending | None |
 | 06 Offline | Pending | None |
@@ -79,3 +79,25 @@ Verified specification commit `6b35470`, reviewed foundation inputs and ignored 
 **Resolved during verification.** At 360 px and 200% CSS zoom, the account button overflowed the header. Allowing the header actions to wrap fixed the original failing check. Recaptured screenshots after the dev server finished updating the page.
 
 **Limits.** The role and session tests use the isolated demo adapter. Live hosted Supabase auth and Compose startup remain unverified. Accessibility evidence covers Chromium, keyboard interactions, visual review and automated rules; physical-device and screen-reader testing remain outstanding. No operational transaction features were added. Proposed Phase 02 commit: `Build bilingual role-scoped workspaces and farmer registry`. Next gate is Phase 03 Orders, subject to explicit approval.
+Phase 02 approved and committed as `2330418` after the baseline regression suites passed.
+
+### 2026-12-19 · Phase 03 gate
+
+Verified bd9a917, reviewed Phase 02 work, checked Git exclusions and scanned for generated secrets. Baseline regression results were 16 backend tests, 10 frontend tests and successful session and workspace browser suites. Committed Phase 02 locally as 2330418. Phase 03 changes remain in the working tree. Proposed commit: `feat: persist buyer demand and coordinator order decisions`.
+
+**Delivered.** Revision 0003 adds the product catalogue, buyer/FPO allowlist, orders, idempotency records, scoped indexes, reference sequence and immutable-terms trigger. Existing organizations, farmers, memberships and audit records were preserved. The seed adds Tomato and two deterministic supplier relationships. API.md lists the routes. BUSINESS_LOGIC.md records permitted transitions, required reasons and actor roles. Browser forms, history, status filters and workspace aggregates use authenticated API calls in both languages.
+
+**Changed files.** Backend changes cover app/db.py, app/main.py, app/seed.py, the new app/procurement.py, migrations/versions/0003_procurement.py and tests/test_procurement.py. Frontend changes cover src/api.ts, src/features/orders/{Orders.tsx,data.ts,data.test.tsx}, src/layout/Workspace.tsx, src/locales/index.ts, src/style.css and checks/{orders,workspaces}.mjs. Added scripts/check-demo-exposure.py and six PNGs in docs/artifacts/phase03. Updated README.md and docs/{API,BUSINESS_LOGIC,DATABASE,DECISIONS,DEMO,PROGRESS,SECURITY,TESTING,UI_INVENTORY}.md.
+
+| Actual command or check | Result |
+|---|---|
+| .venv/bin/alembic -c backend/alembic.ini upgrade head and check | Exit 0 upgrading the existing native schema and migrating a new empty native database. No new upgrade operations detected. Seed completed on both. |
+| PYTHONPATH=backend .venv/bin/pytest -q backend/tests | Exit 0, 45 tests passed on PostgreSQL. Concurrent duplicate submission produced one order and event. Confirm/confirm and confirm/cancel races each produced one winner and one 409. Injected transaction failure rolled back order, audit and operation writes. |
+| .venv/bin/ruff check backend scripts and ruff format --check backend scripts | Exit 0 for both. |
+| npm test --prefix frontend | Exit 0, 13 passed. Coverage includes exact unit conversion, preview, validation, status conflict handling, scoped invalidation and session cleanup. |
+| npm run typecheck, lint and build (frontend) | Exit 0 for each. Vite reported a 520.75 kB minified entry chunk (163.47 kB gzip) and two removed Zod annotations. |
+| node frontend/checks/session.mjs and node frontend/checks/workspaces.mjs | Exit 0 with the installed Chromium executable. Historical Phase 02 screenshots were preserved by redirecting regression captures. |
+| node frontend/checks/orders.mjs | Exit 0 against the API and native database, including a separate fresh synthetic demonstration database. Two accounts observed persisted confirmation; buyer confirmation returned 403 and unrelated coordinator detail returned 404. A second request was cancelled. Five viewport widths, English/Hindi detail, axe checks and six captures passed. |
+| PYTHONPATH=backend .venv/bin/python scripts/check-demo-exposure.py | Exit 0. No matching local fixture credentials in repository inputs or built assets; production JS marker checks passed. |
+
+The 500 kg order at ₹20/kg stored 500,000 g and 2,000 paise/kg. PostgreSQL returned 1,000,000 paise (₹10,000) on submission and retained that gross on confirmation. The initial browser denial check matched Vite's HTML route and saw HTTP 200. Narrowing it to the versioned API path verified the actual 404. Reviewed the final form, list, review, confirmed, mobile and Hindi captures. The existing Starlette test-client deprecation warning remains. Compose startup, live hosted Supabase auth, physical devices and screen readers remain unverified. Phase 04 allocation requires explicit approval.

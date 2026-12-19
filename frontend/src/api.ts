@@ -21,12 +21,14 @@ export async function request<T>(
   path: string,
   schema: z.ZodType<T>,
   token?: string,
-  body?: Record<string, string>,
+  body?: Record<string, unknown>,
   signal?: AbortSignal,
+  headers?: Record<string, string>,
 ): Promise<T> {
   const response = await fetch(base + path, {
     method: body ? "POST" : "GET",
     headers: {
+      ...headers,
       ...(token ? { Authorization: "Bearer " + token } : {}),
       ...(body ? { "Content-Type": "application/json" } : {}),
     },

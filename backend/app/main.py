@@ -19,6 +19,7 @@ from starlette.exceptions import HTTPException as StarletteError
 
 from .config import Settings
 from .db import engine_for, farmers, memberships, organizations
+from .procurement import order_router
 from .security import Identity
 
 
@@ -59,7 +60,12 @@ def create_app(settings: Settings | None = None):
         allow_origins=[settings.cors_origin],
         allow_methods=["GET", "POST"],
         allow_credentials=identity.demo,
-        allow_headers=["Authorization", "Content-Type"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "Idempotency-Key",
+            "X-Organization-ID",
+        ],
     )
     router = APIRouter(prefix="/api/v1")
 
@@ -70,6 +76,7 @@ def create_app(settings: Settings | None = None):
             404: "not_found",
             409: "conflict",
             422: "invalid_input",
+            429: "rate_limited",
             503: "unavailable",
         }
         code = codes.get(status, "request_failed")
@@ -132,7 +139,7 @@ def create_app(settings: Settings | None = None):
     @router.get("/health/ready")
     def ready():
         with engine.connect() as db:
-            if db.scalar(text("select version_num from alembic_version")) != "0002":
+            if db.scalar(text("select version_num from alembic_version")) != "0003":
                 raise HTTPException(503)
         return {"status": "ready"}
 
@@ -233,5 +240,6 @@ def create_app(settings: Settings | None = None):
                 .all()
             )
 
+    router.include_router(order_router(engine, actor))
     app.include_router(router)
     return app

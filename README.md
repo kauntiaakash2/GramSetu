@@ -63,3 +63,15 @@ Use a separate database and set APP_ENV=production, AUTH_MODE=supabase, DATABASE
 For the browser smoke test, start both servers, install the matching browser with `(cd frontend && npx playwright install chromium)`, then run `node frontend/checks/session.mjs`. Alternatively set CHROMIUM_PATH to a compatible installed Chromium executable. The check signs in and out through the live UI using the generated fixture password.
 
 Run `node frontend/checks/workspaces.mjs` with the same servers and Chromium configuration for the Phase 02 role, accessibility and responsive checks. This refreshes screenshots in `docs/artifacts/phase02/`. See [the UI inventory](docs/UI_INVENTORY.md) for routes, permissions, translation coverage and verification limits.
+
+## Phase 03 procurement
+
+With the native database running, apply revision 0003 and rerun the local seed from the repository root. Restart the API before opening the buyer or coordinator workspace.
+
+```sh
+.venv/bin/alembic -c backend/alembic.ini upgrade head
+.venv/bin/alembic -c backend/alembic.ini check
+PYTHONPATH=backend .venv/bin/python -m app.seed
+```
+
+Run `node frontend/checks/orders.mjs` with the same Chromium setup as the session check. The script creates two synthetic orders through the live UI and writes screenshots under docs/artifacts/phase03. For isolation, point DATABASE_URL at a separate migrated, seeded database when starting the API. GRAMSETU_UI_URL selects the test UI origin, VITE_API_BASE selects the API and CORS_ORIGIN must match the UI origin. The manual scenario is in [DEMO.md](docs/DEMO.md).

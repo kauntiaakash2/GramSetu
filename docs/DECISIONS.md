@@ -32,3 +32,9 @@ Used the approved native PostgreSQL option with a private Unix socket and OS pee
 The /me contract remains the authority for workspace access. A coordinator registry request is mounted only for a verified coordinator membership and keyed by user, organization and page. Session changes clear the query client. The UI uses organization IDs because /me does not return organization names. The browser stores only the language preference as application data.
 
 To support reload in isolated local mode, demo login also sets a path-scoped HttpOnly, SameSite=Strict cookie with the existing token lifetime. Demo-only restoration and logout check the configured UI origin. Business endpoints continue to require verified bearer credentials. Hosted mode uses the Supabase SDK. No database migration or role change was needed.
+
+## Phase 03 · Demand and confirmation
+
+Phase 02 baseline 2330418 was approved before opening Phase 03. The kit specified organizations, memberships, audit events, order fields and statuses; no catalogue, order, operation or supplier relationship table existed. Under the Phase 03 allowlist instruction, deterministic buyer-a/village-a and buyer-b/village-b relationships authorize supplier selection. Existing synthetic org labels and IDs are preserved. The Tomato fixture uses synthetic A/B grades and pricing per kg. The initial payment term is BY_DUE_DATE with an explicit deadline. Delivery and payment are Kolkata calendar dates; events use timezone-aware timestamps.
+
+The original state machine starts at REQUESTED. POST /orders submits the form directly. A coordinator decline uses CANCELLED with a distinct audit action. The pre-dispatch cancellation rule applies to both participating roles in the two active Phase 03 states. No terms edit endpoint exists. Aggregates derive from scoped order queries. Request gross and confirmed gross remain distinct from settlement results.

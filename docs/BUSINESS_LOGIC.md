@@ -8,3 +8,15 @@ Suggest proportional allocation to available commitments, cap by demand and avai
 500 kg, ₹20/kg, ₹1,000 freight, ₹500 other costs, trader ₹16/kg. Full acceptance: gross ₹10,000, net ₹8,500, ₹17/kg, +6.25%. 50 kg rejection: gross ₹9,000, net ₹7,500, ₹15/kg, −6.25%. Five farmers contribute 150/120/100/80/50 kg; full acceptance payouts ₹2,550/2,040/1,700/1,360/850. Buyer partial payment ₹4,000 then ₹6,000; no closure before acknowledgement and payouts. Use integer arithmetic and deterministic rounding.
 
 Group accepted grams by farmer before distributing order gross. Multiply and divide with exact integer intermediates wide enough to avoid overflow. Round half up once at the order boundary. For each distributable total take floor shares, then assign remaining paise in descending integer remainder order, breaking ties by ascending farmer UUID. A zero gross allocates zero even when all weight is rejected. Allocate confirmed farmer costs by dispatched grams. Round displayed rates only after reconciliation. Each cost enters settlement once by ID. Estimates never enter settlement. Finalized cost changes require a linked signed adjustment, actor, reason and timestamp. A negative net or farmer entitlement holds payouts and closure for reconciliation. Never create farmer debts, negative payouts or cross-order deductions.
+
+## Phase 03 transition matrix
+
+| Current | Action | Actor | Result |
+|---|---|---|---|
+| New request form | Submit valid terms | Buyer with allowlisted supplier | REQUESTED, version 1, terms version 1 |
+| REQUESTED | Confirm submitted terms version | Designated coordinator | CONFIRMED, confirmation actor/time, version +1 |
+| REQUESTED | Decline with reason | Designated coordinator | CANCELLED, declined audit event, version +1 |
+| REQUESTED or CONFIRMED | Cancel with reason before dispatch | Either participating buyer or coordinator | CANCELLED, cancelled audit event, version +1 |
+| CANCELLED | Any transition | Any actor | Rejected |
+
+Terms are fixed at submission. To change commercial terms, cancel and submit a new request. Submission requires delivery after the current Asia/Kolkata calendar date. Confirmation may occur through the delivery date. Payment is due on or after delivery. Confirmation records agreement to the specified terms. Allocation, payment and fulfilment require their own later operations.
