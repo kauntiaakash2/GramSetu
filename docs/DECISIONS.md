@@ -26,3 +26,9 @@ Accepted A1–A7. BUSINESS_LOGIC and TESTING define the rounding boundaries and 
 ## 2026-12-19 · Foundation implementation
 
 Used the approved native PostgreSQL option with a private Unix socket and OS peer authentication. The default system cluster lacks a role for this WSL user. The isolated cluster permits clean migration and repeatable integration checks without privileged installation or changes to the system service. Compose remains an alternative for machines with Docker. Foundation creates the ownership and audit schema; monetary amounts, signed outcomes and shipment quantities enter through migrations in the transaction phases. Local account passwords derive separately per synthetic account from a randomly generated machine-local secret. Hosted mode exposes only the verified-bearer path.
+
+## 2026-12-19 · Phase 02 presentation and session restoration
+
+The /me contract remains the authority for workspace access. A coordinator registry request is mounted only for a verified coordinator membership and keyed by user, organization and page. Session changes clear the query client. The UI uses organization IDs because /me does not return organization names. The browser stores only the language preference as application data.
+
+To support reload in isolated local mode, demo login also sets a path-scoped HttpOnly, SameSite=Strict cookie with the existing token lifetime. Demo-only restoration and logout check the configured UI origin. Business endpoints continue to require verified bearer credentials. Hosted mode uses the Supabase SDK. No database migration or role change was needed.

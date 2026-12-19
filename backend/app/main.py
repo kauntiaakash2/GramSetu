@@ -7,7 +7,7 @@ from threading import Lock
 from typing import Annotated
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -58,6 +58,7 @@ def create_app(settings: Settings | None = None):
         CORSMiddleware,
         allow_origins=[settings.cors_origin],
         allow_methods=["GET", "POST"],
+        allow_credentials=identity.demo,
         allow_headers=["Authorization", "Content-Type"],
     )
     router = APIRouter(prefix="/api/v1")
@@ -140,7 +141,12 @@ def create_app(settings: Settings | None = None):
         throttle = Lock()
 
         @router.post("/auth/demo")
-        def login(body: Login):
+        def login(body: Login, request: Request, response: Response):
+            if (
+                request.headers.get("origin", settings.cors_origin)
+                != settings.cors_origin
+            ):
+                raise HTTPException(403)
             with throttle:
                 now = time.monotonic()
                 while attempts and attempts[0] <= now - 60:
@@ -148,12 +154,38 @@ def create_app(settings: Settings | None = None):
                 if len(attempts) >= 60:
                     raise HTTPException(429)
                 attempts.append(now)
-            return {
-                "access_token": identity.login(
-                    body.account, body.password.get_secret_value()
-                ),
-                "token_type": "bearer",
-            }
+            token = identity.login(body.account, body.password.get_secret_value())
+            response.set_cookie(
+                "gramsetu_local",
+                token,
+                httponly=True,
+                samesite="strict",
+                path="/api/v1/auth/demo",
+                max_age=1800,
+            )
+            return {"access_token": token, "token_type": "bearer"}
+
+        @router.post("/auth/demo/session")
+        def restore(request: Request):
+            if request.headers.get("origin") != settings.cors_origin:
+                raise HTTPException(403)
+            token = request.cookies.get("gramsetu_local")
+            if not token:
+                raise HTTPException(401)
+            identity.verify(token)
+            return {"access_token": token}
+
+        @router.post("/auth/demo/logout")
+        def logout(request: Request, response: Response):
+            if request.headers.get("origin") != settings.cors_origin:
+                raise HTTPException(403)
+            response.delete_cookie(
+                "gramsetu_local",
+                path="/api/v1/auth/demo",
+                httponly=True,
+                samesite="strict",
+            )
+            return {"signed_out": True}
 
     @router.get("/me", response_model=Profile)
     def me(user: Annotated[UUID, Depends(actor)]):

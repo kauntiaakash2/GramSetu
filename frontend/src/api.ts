@@ -22,6 +22,7 @@ export async function request<T>(
   schema: z.ZodType<T>,
   token?: string,
   body?: Record<string, string>,
+  signal?: AbortSignal,
 ): Promise<T> {
   const response = await fetch(base + path, {
     method: body ? "POST" : "GET",
@@ -31,6 +32,8 @@ export async function request<T>(
     },
     body: body ? JSON.stringify(body) : undefined,
     cache: "no-store",
+    signal,
+    credentials: path.startsWith("/auth/demo") ? "include" : "omit",
   });
   if (!response.ok) throw new ApiError(response.status);
   return schema.parse(await response.json());

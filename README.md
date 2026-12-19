@@ -1,6 +1,6 @@
 # GramSetu
 
-Sold before it leaves the village. The Phase 01 foundation provides local or Supabase authentication, membership lookup, a coordinator-scoped farmer registry and separate liveness and database readiness checks.
+Sold before it leaves the village. The bilingual Phase 02 workspaces include a coordinator farmer registry, buyer and restricted administrator overviews, and account settings. The foundation provides local or Supabase authentication, membership lookup, a coordinator-scoped farmer registry and separate liveness and database readiness checks.
 
 ## Native WSL setup
 
@@ -30,7 +30,7 @@ PYTHONPATH=backend .venv/bin/python -m app.seed
 .venv/bin/uvicorn app.main:create_app --app-dir backend --factory --host 127.0.0.1 --no-access-log
 ```
 
-Start the web client in another terminal. Open http://127.0.0.1:5173. Use a synthetic account name from coordinator, buyer, admin, coordinator-b or buyer-b. Retrieve the corresponding local password privately, for example with `PYTHONPATH=backend .venv/bin/python -m app.seed --password-for coordinator`. Local tokens stay in memory and expire after 30 minutes.
+Start the web client in another terminal. Open http://127.0.0.1:5173. Use a synthetic account name from coordinator, buyer, admin, coordinator-b or buyer-b. Retrieve the corresponding local password privately, for example with `PYTHONPATH=backend .venv/bin/python -m app.seed --password-for coordinator`. The local adapter keeps the active bearer in memory and restores it after reload via a 30-minute HttpOnly cookie. Use the same loopback hostname for both servers. The production frontend requires hosted authentication configuration.
 
 ```sh
 npm run dev --prefix frontend
@@ -61,3 +61,5 @@ With an operational Docker engine and Compose v2, generate the private .env as a
 Use a separate database and set APP_ENV=production, AUTH_MODE=supabase, DATABASE_URL, SUPABASE_ISSUER (project URL ending in /auth/v1), SUPABASE_AUDIENCE and CORS_ORIGIN. Supply VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY and VITE_API_BASE to the frontend at build time. Only the publishable key belongs there. Use asymmetric project signing keys, HTTPS and explicitly provisioned database memberships matching verified subjects. Keep the application database outside browser-accessible schemas or restrict grants. The API reads identity and organization permissions on the server. No hosted project was provisioned or tested. Evidence upload and storage operations belong to Phase 05.
 
 For the browser smoke test, start both servers, install the matching browser with `(cd frontend && npx playwright install chromium)`, then run `node frontend/checks/session.mjs`. Alternatively set CHROMIUM_PATH to a compatible installed Chromium executable. The check signs in and out through the live UI using the generated fixture password.
+
+Run `node frontend/checks/workspaces.mjs` with the same servers and Chromium configuration for the Phase 02 role, accessibility and responsive checks. This refreshes screenshots in `docs/artifacts/phase02/`. See [the UI inventory](docs/UI_INVENTORY.md) for routes, permissions, translation coverage and verification limits.

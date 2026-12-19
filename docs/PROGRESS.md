@@ -1,11 +1,11 @@
 # Progress
-Status: Phase 01 native foundation gate passed. Awaiting approval for Phase 02.
+Status: Phase 02 UI foundation verified on native PostgreSQL. Awaiting Phase 03 approval.
 
 | Phase | Status | Evidence |
 |---|---|---|
 | 00 Specification | Approved 2026-12-19 | Amended contract review in DECISIONS.md |
 | 01 Foundation | Passed on native PostgreSQL | Migration, isolation, auth, browser login and build results below |
-| 02 UI shell | Pending | None |
+| 02 UI shell | Gate passed | Bilingual live workspaces, permission checks, responsive and accessibility results below |
 | 03 Orders | Pending | None |
 | 04 Allocation and pricing | Pending | None |
 | 05 Fulfilment | Pending | None |
@@ -56,3 +56,26 @@ Specification-only baseline commit `6b35470` contains all 29 original kit files,
 | git check-ignore, git diff --check and an exact-value scan of repository inputs and frontend/dist | 0. Generated demo secret and database password absent, local state ignored, no private key marker or Supabase secret key prefix in bundle. Scan limited to named patterns and generated secrets. |
 
 **Limits and next action.** Native acceptance passed. Compose startup remains unverified. Live Supabase token issuance, key discovery and private object storage have no external integration evidence. The local setup assumes a trusted OS user. The single-process demo login throttle is for isolated local use. UI shell, locale resources, evidence handling and financial lifecycle implementations belong to later phases. No transaction behavior or field impact is claimed at this gate. Phase 02 requires explicit approval.
+Foundation baseline verified and committed locally as `bd9a917` before Phase 02 application changes.
+
+### 2026-12-19 · Phase 02 gate
+
+Verified specification commit `6b35470`, reviewed foundation inputs and ignored local state, added dump exclusions, then committed the approved foundation locally as `bd9a917`. Before that commit, 15 PostgreSQL backend tests, two frontend tests, type checking, lint and the build passed. Phase 02 changes are ready for review in the working tree.
+
+**Behavior and files.** Implemented sign-in, three protected workspaces, account settings, membership context and a searchable paginated coordinator registry. Shared controls, route permissions, translation resources, local fonts and responsive layouts are documented in UI_INVENTORY.md. New frontend source groups are src/auth, components, features, layout and locales; changed src/main.tsx, src/api.ts and src/style.css. Updated package.json and package-lock.json, checks/session.mjs, and added checks/workspaces.mjs. Added public/art/fields.webp and nine desktop/mobile captures under docs/artifacts/phase02. Backend changes are limited to app/main.py (local session cookie, restore/logout and origin checks) and tests/test_foundation.py. Updated README, API, DESIGN_SYSTEM, DECISIONS and this report. No schema or business-role changes.
+
+| Command or check | Result |
+|---|---|
+| PYTHONPATH=backend .venv/bin/pytest -q backend/tests | Exit 0, 16 passed with real PostgreSQL; existing Starlette test-client deprecation warning |
+| .venv/bin/ruff check backend scripts | Exit 0 |
+| npm test --prefix frontend | Exit 0, 10 tests, including language parity, validation, states, role filtering and cache cleanup |
+| npm run typecheck --prefix frontend; npm run lint --prefix frontend; npm run build --prefix frontend | Each exited 0; Vite bundled local fonts and stripped two Zod annotation comments |
+| node frontend/checks/session.mjs | Exit 0 with local Chromium, API and PostgreSQL. Existing coordinator sign-in, membership and sign-out regression exercised through the new account menu |
+| node frontend/checks/workspaces.mjs | Exit 0 with the same services. Verified all roles, zero registry fetches for buyer/admin, role-denied routes, search, Hindi persistence across reload, retry after an interrupted registry request, invalid-session recovery and tenant switch to the second coordinator |
+| Responsive and accessibility checks in workspaces.mjs | All five specified sizes passed overflow checks on login, three workspaces, settings and registry. Mobile navigation targets met 48 px and final content could scroll above the fixed bar. English screens and Hindi registry reported zero violations for selected axe WCAG A/AA tags. Escape restored focus to the mobile More trigger |
+| Keyboard and visual review | Inspected nine final Chromium captures. At 390 px, Tab reached language, account, password and submit in order with visible solid focus outlines. Enter on an empty form produced two required-field announcements |
+| Credential exposure and git diff --check | Exit 0. Scanned tracked/untracked source inputs and the production bundle for generated fixture passwords, demo secret and DB password; verified absence of local restore/logout paths and Supabase secret-key prefix in bundled JS |
+
+**Resolved during verification.** At 360 px and 200% CSS zoom, the account button overflowed the header. Allowing the header actions to wrap fixed the original failing check. Recaptured screenshots after the dev server finished updating the page.
+
+**Limits.** The role and session tests use the isolated demo adapter. Live hosted Supabase auth and Compose startup remain unverified. Accessibility evidence covers Chromium, keyboard interactions, visual review and automated rules; physical-device and screen-reader testing remain outstanding. No operational transaction features were added. Proposed Phase 02 commit: `Build bilingual role-scoped workspaces and farmer registry`. Next gate is Phase 03 Orders, subject to explicit approval.

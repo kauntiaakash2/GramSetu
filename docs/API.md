@@ -27,3 +27,5 @@ Prefix /api/v1. Bearer auth; JSON; UUIDs; grams and paise integers. Mutations ac
 Per operation: operation_id, status applied/duplicate/conflict/invalid, server_version, error. Same ID and payload returns prior result; changed payload with same ID conflicts. Stop dependent operations on conflict. Never expose another tenant's data in errors.
 
 Dispatch checks expected version, synchronized collections, eligible grams and blocking conflicts in one online transaction and returns immutable shipment lines. Settlement uses confirmed actual farmer costs exactly once. Finalized costs require linked audited adjustments. Foundation exposes GET /health/live, GET /health/ready, POST /auth/demo, GET /me and GET /organizations/{org_id}/farmers (coordinator, paginated) under /api/v1.
+
+In local demo mode POST /auth/demo sets a 30-minute HttpOnly cookie scoped to /api/v1/auth/demo. POST /auth/demo/session returns the verified bearer token for that cookie. POST /auth/demo/logout expires it. Both require the configured UI Origin. These two routes are absent in hosted mode. Protected business endpoints continue to accept bearer authentication.

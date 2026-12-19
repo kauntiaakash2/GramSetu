@@ -189,3 +189,26 @@ def test_fixture_collision_preserves_existing_row(settings):
             db.rollback()
     finally:
         engine.dispose()
+
+
+def test_demo_restoration_is_origin_scoped_and_logout_clears_cookie(client, settings):
+    origin = {"Origin": settings.cors_origin}
+    uri = BASE + "/auth/demo"
+    assert client.post(uri + "/session", headers=origin).status_code == 401
+    credentials = {"account": "buyer", "password": Identity(settings).password("buyer")}
+    response = client.post(uri, json=credentials, headers=origin)
+    assert response.status_code == 200
+    cookie = response.headers["set-cookie"].lower()
+    assert "httponly" in cookie and "samesite=strict" in cookie
+    assert (
+        client.post(
+            uri + "/session", headers={"Origin": "https://unrelated.invalid"}
+        ).status_code
+        == 403
+    )
+    assert (
+        client.post(uri + "/session", headers=origin).json()["access_token"]
+        == response.json()["access_token"]
+    )
+    assert client.post(uri + "/logout", headers=origin).status_code == 200
+    assert client.post(uri + "/session", headers=origin).status_code == 401
