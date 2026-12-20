@@ -75,3 +75,7 @@ PYTHONPATH=backend .venv/bin/python -m app.seed
 ```
 
 Run `node frontend/checks/orders.mjs` with the same Chromium setup as the session check. The script creates two synthetic orders through the live UI and writes screenshots under docs/artifacts/phase03. For isolation, point DATABASE_URL at a separate migrated, seeded database when starting the API. GRAMSETU_UI_URL selects the test UI origin, VITE_API_BASE selects the API and CORS_ORIGIN must match the UI origin. The manual scenario is in [DEMO.md](docs/DEMO.md).
+
+## Phase 04 farmer allocation and estimates
+
+Apply migrations through 0004 using the upgrade and seed commands above. Use a confirmed order to manage availability, reserve stock and compare a provisional net price with a dated trader quote. Run the live allocation check on a disposable seeded PostgreSQL database with all five grade A lots available. It covers the buyer request, coordinator confirmation, scenario calculation, allocation finalization and buyer-visible progress. Instructions and expected amounts are in [the demonstration guide](docs/DEMO.md).

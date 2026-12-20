@@ -58,7 +58,7 @@ def create_app(settings: Settings | None = None):
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[settings.cors_origin],
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "PUT"],
         allow_credentials=identity.demo,
         allow_headers=[
             "Authorization",
@@ -139,7 +139,7 @@ def create_app(settings: Settings | None = None):
     @router.get("/health/ready")
     def ready():
         with engine.connect() as db:
-            if db.scalar(text("select version_num from alembic_version")) != "0003":
+            if db.scalar(text("select version_num from alembic_version")) != "0004":
                 raise HTTPException(503)
         return {"status": "ready"}
 

@@ -167,7 +167,7 @@ orders = Table(
     ),
     CheckConstraint("currency='INR' AND terms_version >= 1"),
     CheckConstraint("payment_due >= delivery_due AND payment_terms='BY_DUE_DATE'"),
-    CheckConstraint("status IN ('REQUESTED','CONFIRMED','CANCELLED')"),
+    CheckConstraint("status IN ('REQUESTED','CONFIRMED','ALLOCATED','CANCELLED')"),
     CheckConstraint(
         "(confirmed_at IS NULL) = (confirmed_by IS NULL) AND (status <> 'CONFIRMED' OR confirmed_by IS NOT NULL)"
     ),
@@ -186,4 +186,75 @@ operations = Table(
     Column("operation_id", Uuid, primary_key=True),
     Column("payload_hash", String(64), nullable=False),
     Column("response", JSONB, nullable=False),
+)
+
+availability = Table(
+    "farmer_availability",
+    metadata,
+    Column("farmer_id", ForeignKey("farmers.id"), primary_key=True),
+    Column("product_id", ForeignKey("products.id"), primary_key=True),
+    Column("grade", String, primary_key=True),
+    Column("available_g", BigInteger, nullable=False),
+    CheckConstraint("available_g BETWEEN 0 AND 1000000000"),
+    *common(),
+)
+commitments = Table(
+    "commitments",
+    metadata,
+    Column("order_id", ForeignKey("orders.id"), primary_key=True),
+    Column("farmer_id", ForeignKey("farmers.id"), primary_key=True, index=True),
+    Column("committed_g", BigInteger, nullable=False),
+    CheckConstraint("committed_g BETWEEN 1 AND 1000000000"),
+)
+estimates = Table(
+    "estimates",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("order_id", ForeignKey("orders.id"), nullable=False, index=True),
+    Column("order_version", Integer, nullable=False),
+    Column("rejected_g", BigInteger, nullable=False),
+    Column("salvage_paise", BigInteger, nullable=False),
+    Column("salvage_note", String(200), nullable=False),
+    Column("recorded_by", Uuid, nullable=False),
+    Column(
+        "created_at", DateTime(timezone=True), server_default=func.now(), nullable=False
+    ),
+    CheckConstraint("rejected_g >= 0 AND salvage_paise >= 0"),
+)
+costs = Table(
+    "costs",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("estimate_id", ForeignKey("estimates.id"), nullable=False),
+    Column("order_id", ForeignKey("orders.id"), nullable=False),
+    Column("category", String, nullable=False),
+    Column("borne_by", String, nullable=False),
+    Column("amount_paise", BigInteger, nullable=False),
+    Column("estimated_or_actual", String, nullable=False),
+    Column("status", String, nullable=False),
+    Column("recorded_by", Uuid, nullable=False),
+    Column(
+        "created_at", DateTime(timezone=True), server_default=func.now(), nullable=False
+    ),
+    CheckConstraint(
+        "amount_paise >= 0 AND estimated_or_actual='estimated' AND status='estimated'"
+    ),
+    CheckConstraint("borne_by IN ('farmer','buyer','fpo')"),
+    CheckConstraint("category IN ('transport','packaging','handling','other')"),
+)
+trader_quotes = Table(
+    "trader_quotes",
+    metadata,
+    Column("estimate_id", ForeignKey("estimates.id"), primary_key=True),
+    Column("order_id", ForeignKey("orders.id"), nullable=False),
+    Column("product_id", ForeignKey("products.id"), nullable=False),
+    Column("grade", String(32), nullable=False),
+    Column("quantity_g", BigInteger, nullable=False),
+    Column("price_paise_per_kg", BigInteger, nullable=False),
+    Column("quoted_at", Date, nullable=False),
+    Column("valid_until", Date, nullable=False),
+    Column("payment_terms", String(160), nullable=False),
+    CheckConstraint(
+        "price_paise_per_kg > 0 AND quantity_g > 0 AND valid_until >= quoted_at"
+    ),
 )

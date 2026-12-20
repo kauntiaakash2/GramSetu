@@ -36,3 +36,9 @@ Representative screenshots are in docs/artifacts/phase02. The login, coordinator
 Chromium browser checks cover five viewport sizes, keyboard submission, dialog focus, focus return, and registry reflow at 200% CSS zoom. Axe scans the implemented screens. Native screen readers, other browser engines, OS-level magnifiers and physical touch devices remain unverified.
 
 The procurement namespace supplies Phase 03 English/Hindi labels. Six order screenshots are under docs/artifacts/phase03. The order list uses the responsive table/card component. Reason and confirmation dialogs support keyboard input and announce failed mutations. Submitted and confirmed dashboard counts and gross amounts come from the server.
+
+## Phase 04
+
+The coordinator farmer registry supports registration of synthetic growers. The existing order detail route now shows participating buyers and coordinators aggregate reservation progress for confirmed and allocated orders. The designated coordinator also sees an availability and commitment editor, proposal application, release confirmation, finalization, cost-by-payer fields, optional dated quote, rejection sensitivity and provisional grower breakdown. Inputs, labels, validation and status messages use the allocation and procurement namespaces in English and Hindi. The restricted administrator has no order access. Order lists can filter ALLOCATED.
+
+Representative synthetic captures are in docs/artifacts/phase04: allocation-economics.png, allocation-hindi.png and allocation-mobile-hi.png.

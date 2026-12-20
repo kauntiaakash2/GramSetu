@@ -1,5 +1,6 @@
+import { useWrite, errorKey } from "./orders/data";
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Search, UserRound } from "lucide-react";
 import { z } from "zod";
@@ -7,6 +8,8 @@ import { request, ApiError } from "../api";
 import { useSession } from "../auth/session";
 import {
   Card,
+  Button,
+  Alert,
   DataTable,
   Empty,
   ErrorState,
@@ -40,6 +43,13 @@ export function Farmers({ org, user }: { org: string; user: string }) {
         signal,
       ),
   });
+  const cache = useQueryClient(),
+    [name, setName] = useState(""),
+    [notice, setNotice] = useState("");
+  const register = useWrite(
+    { user, member: { role: "coordinator", org_id: org } },
+    records.element,
+  );
   const status = q.error instanceof ApiError ? q.error.status : 0;
   useEffect(() => {
     if (status === 401) expire();
@@ -54,6 +64,48 @@ export function Farmers({ org, user }: { org: string; user: string }) {
   return (
     <>
       <PageHeader title={t("farmers:title")} detail={t("farmers:intro")} />
+      <Card>
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            try {
+              await register.mutateAsync({
+                path: "/farmers",
+                body: { display_name: name.trim() },
+              });
+              setName("");
+              setNotice("allocation:registerOk");
+              await cache.invalidateQueries({
+                queryKey: ["farmers", user, org],
+              });
+            } catch {
+              /* rendered below */
+            }
+          }}
+        >
+          <label>
+            {t("allocation:name")}
+            <Input
+              value={name}
+              maxLength={120}
+              required
+              onChange={(e) => {
+                setName(e.target.value);
+                setNotice("");
+              }}
+            />
+          </label>
+          <Button
+            type="submit"
+            busy={register.isPending}
+            disabled={!name.trim()}
+          >
+            {t("allocation:addFarmer")}
+          </Button>
+          {register.error && <Alert>{t(errorKey(register.error))}</Alert>}
+          <span role="status">{notice && t(notice)}</span>
+        </form>
+      </Card>
       <Card>
         <div className="registry-tools">
           <h2>{t("farmers:list")}</h2>

@@ -24,9 +24,10 @@ export async function request<T>(
   body?: Record<string, unknown>,
   signal?: AbortSignal,
   headers?: Record<string, string>,
+  method?: "PUT" | "POST",
 ): Promise<T> {
   const response = await fetch(base + path, {
-    method: body ? "POST" : "GET",
+    method: method ?? (body ? "POST" : "GET"),
     headers: {
       ...headers,
       ...(token ? { Authorization: "Bearer " + token } : {}),

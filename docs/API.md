@@ -50,3 +50,20 @@ All routes below use /api/v1 and verified bearer identity. X-Organization-ID sel
 Catalogue, suppliers, history and order list accept offset >= 0 and limit 1–100. Every order mutation requires a UUID Idempotency-Key. Actor, verified organization, route, target and normalized body bind the replay result. Retry the same intent with the same key to receive the original acknowledgement. A reused key with changed intent, stale version or invalid transition returns 409. Refresh before making a new decision. Unknown request fields are rejected. A browser reload starts a new form; private order drafts and retry keys are held only in memory.
 
 Procurement mutations are limited to 120 attempts per verified actor per minute per API worker. A 429 response means to wait and retry the same intent with its existing key.
+
+## Phase 04 implemented allocation routes
+
+All paths use the existing versioned prefix. A coordinator must belong to the order's designated FPO. The restricted administrator has no allocation capability.
+
+| Method and path | Contract |
+|---|---|
+| POST /farmers | Coordinator registers a display_name in their verified FPO. Returns the generated ID and name. |
+| GET /orders/{id}/allocation/progress | Participating buyer or coordinator. Returns only committed_g, requested_g, status and version. |
+| GET /orders/{id}/allocation | Coordinator reads eligible capacity, existing reservations, proposed grams, shortage, order version and opaque snapshot. |
+| PUT /orders/{id}/availability | expected_version, snapshot and lines of farmer_id and available_g. Changes the listed stock records. |
+| PUT /orders/{id}/commitments | expected_version, snapshot, lines of farmer_id and committed_g, optional finalize. Omitted growers are released. An empty array releases all. |
+| POST /orders/{id}/estimate/preview | Coordinator sends expected_version and scenario. Returns the projection without recording a revision. |
+| POST /orders/{id}/estimate | Same input. Persists a complete immutable estimate revision including its estimated cost lines and optional dated quote. Returns a mutation receipt and calculated result. |
+| GET /orders/{id}/estimate | Latest saved inputs, current version and projection using current commitments and quote validity. Before the first save, scenario and result are null. |
+
+Persistent writes require Idempotency-Key. Stock and estimate editors accept CONFIRMED or ALLOCATED orders. A stale version or snapshot returns 409 and requires a fresh read. The scenario schema includes rejected_g, salvage_paise, salvage_note, costs and optional quote. Each cost uses category, borne_by and amount_paise. Exact rates use numerator and denominator strings. Missing or incomparable quotations return comparison=null. Buyer history excludes private cost and stock events and exposes only the public state change for commitment events. Separate actual cost posting under /costs belongs to a later phase.

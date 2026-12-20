@@ -23,6 +23,7 @@ from sqlalchemy import func, select, text
 
 from .db import (
     audit,
+    commitments,
     memberships,
     operations,
     orders,
@@ -31,7 +32,7 @@ from .db import (
     suppliers,
 )
 
-Status = Literal["REQUESTED", "CONFIRMED", "CANCELLED"]
+Status = Literal["REQUESTED", "CONFIRMED", "ALLOCATED", "CANCELLED"]
 PositiveVersion = Annotated[int, Field(strict=True, gt=0)]
 Destination = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
@@ -416,11 +417,17 @@ def order_router(engine, actor):
         offset: Offset = 0,
     ):
         with engine.begin() as db:
-            get_order(db, membership(db, user, org), order_id)
+            m = membership(db, user, org)
+            get_order(db, m, order_id)
             return (
                 db.execute(
                     select(audit)
-                    .where(audit.c.entity_id == order_id)
+                    .where(
+                        audit.c.entity_id == order_id,
+                        audit.c.action.not_in(["availability", "estimate"])
+                        if m.role == "buyer"
+                        else True,
+                    )
                     .order_by(audit.c.safe_diff["version"].as_integer(), audit.c.id)
                     .limit(limit)
                     .offset(offset)
@@ -440,6 +447,12 @@ def order_router(engine, actor):
             )
             if prior:
                 return prior
+            if action == "cancel" and db.scalar(
+                select(commitments.c.order_id)
+                .where(commitments.c.order_id == order_id)
+                .limit(1)
+            ):
+                raise HTTPException(409)
             old = row["status"]
             if row["version"] != body.expected_version or old not in (
                 ("REQUESTED", "CONFIRMED") if action == "cancel" else ("REQUESTED",)
@@ -513,4 +526,7 @@ def order_router(engine, actor):
     ):
         return transition("cancel", order_id, body, request, user, key, org)
 
+    from .allocation import install
+
+    install(router, engine, Actor, Writer)
     return router

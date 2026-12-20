@@ -38,3 +38,10 @@ To support reload in isolated local mode, demo login also sets a path-scoped Htt
 Phase 02 baseline 2330418 was approved before opening Phase 03. The kit specified organizations, memberships, audit events, order fields and statuses; no catalogue, order, operation or supplier relationship table existed. Under the Phase 03 allowlist instruction, deterministic buyer-a/village-a and buyer-b/village-b relationships authorize supplier selection. Existing synthetic org labels and IDs are preserved. The Tomato fixture uses synthetic A/B grades and pricing per kg. The initial payment term is BY_DUE_DATE with an explicit deadline. Delivery and payment are Kolkata calendar dates; events use timezone-aware timestamps.
 
 The original state machine starts at REQUESTED. POST /orders submits the form directly. A coordinator decline uses CANCELLED with a distinct audit action. The pre-dispatch cancellation rule applies to both participating roles in the two active Phase 03 states. No terms edit endpoint exists. Aggregates derive from scoped order queries. Request gross and confirmed gross remain distinct from settlement results.
+
+## Phase 04 — capacity and provisional economics
+
+- Track stock per FPO farmer, commodity and grade across orders. Synthetic grade A capacities model a single available lot per farmer. Release or revise before the next reservation. Availability has no harvest date or replenishment schedule in this phase.
+- Separate read-only proposals, explicit commitment replacement and full-coverage finalization. Lock the order before shared stock and include stock versions in the proposal snapshot so returning to an earlier quantity still invalidates an old proposal.
+- Record estimated costs and quotes as complete immutable scenario revisions. Project full-demand dispatch even while allocations are partial. Show private farmer estimates after full commitment. Recalculate saved inputs against current commitments and the current Kolkata date.
+- Compare nominal proceeds independently of payment timing. Compute parity in integer grams using the same rounded proceeds calculation as the estimate. Retain signed provisional outcomes for review.

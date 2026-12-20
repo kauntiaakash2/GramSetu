@@ -9,21 +9,11 @@ import pytest
 from app import procurement
 from app.config import Settings
 from app.db import audit, engine_for, operations, orders
-from app.main import create_app
 from app.security import Identity, fixture_id
-from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 BASE = "/api/v1"
-
-
-@pytest.fixture
-def api():
-    settings = Settings()
-    assert settings.auth_mode == "demo"
-    with TestClient(create_app(settings)) as c:
-        yield c
 
 
 def auth(name):

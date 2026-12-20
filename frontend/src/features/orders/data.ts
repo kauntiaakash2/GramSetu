@@ -4,7 +4,12 @@ import { z } from "zod";
 import { ApiError, request } from "../../api";
 import { useSession, type Member } from "../../auth/session";
 export type Scope = { user: string; member: Member };
-export const status = z.enum(["REQUESTED", "CONFIRMED", "CANCELLED"]);
+export const status = z.enum([
+  "REQUESTED",
+  "CONFIRMED",
+  "ALLOCATED",
+  "CANCELLED",
+]);
 export const order = z.object({
   id: z.uuid(),
   reference: z.string(),
@@ -50,7 +55,15 @@ export const totals = z.array(
 );
 export const events = z.array(
   z.object({
-    action: z.enum(["submitted", "confirmed", "declined", "cancelled"]),
+    action: z.enum([
+      "submitted",
+      "confirmed",
+      "declined",
+      "cancelled",
+      "availability",
+      "commitments",
+      "estimate",
+    ]),
     reason: z.string(),
     org_id: z.uuid(),
     created_at: z.string(),
@@ -75,7 +88,8 @@ export function useRead<T>(scope: Scope, path: string, schema: z.ZodType<T>) {
   }, [q.error, expire]);
   return q;
 }
-export function useCommand(scope: Scope) {
+export const useCommand = (scope: Scope) => useWrite(scope, order);
+export function useWrite<T>(scope: Scope, schema: z.ZodType<T>) {
   const { token, expire } = useSession(),
     cache = useQueryClient(),
     last = useRef({ intent: "", key: "" });
@@ -85,17 +99,27 @@ export function useCommand(scope: Scope) {
     mutationFn: async ({
       path,
       body,
+      method,
     }: {
       path: string;
       body: Record<string, unknown>;
+      method?: "PUT" | "POST";
     }) => {
       const intent = JSON.stringify([scopeKey(scope), path, body]);
       if (intent !== last.current.intent)
         last.current = { intent, key: crypto.randomUUID() };
-      return request(path, order, token, body, undefined, {
-        "X-Organization-ID": scope.member.org_id,
-        "Idempotency-Key": last.current.key,
-      });
+      return request(
+        path,
+        schema,
+        token,
+        body,
+        undefined,
+        {
+          "X-Organization-ID": scope.member.org_id,
+          "Idempotency-Key": last.current.key,
+        },
+        method,
+      );
     },
     onSuccess: async () => {
       await cache.invalidateQueries({ queryKey: scopeKey(scope) });

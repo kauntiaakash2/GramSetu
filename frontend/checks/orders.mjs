@@ -5,7 +5,10 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 const root = fileURLToPath(new URL("../../", import.meta.url)),
-  out = resolve(root, "docs/artifacts/phase03"),
+  out = resolve(
+    root,
+    process.env.GRAMSETU_ORDER_SCREENSHOT_DIR ?? "docs/artifacts/phase03",
+  ),
   base = process.env.GRAMSETU_UI_URL ?? "http://127.0.0.1:5173";
 mkdirSync(out, { recursive: true });
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
@@ -49,6 +52,12 @@ async function capture(name) {
       ),
       name + " overflow " + width,
     ).toBe(true);
+    if (width === 390 && name === "allocation-hindi") {
+      await page
+        .getByRole("heading", { name: "किसान आवंटन", exact: true })
+        .scrollIntoViewIfNeeded();
+      await page.screenshot({ path: resolve(out, "allocation-mobile-hi.png") });
+    }
     if (width === 390 && name === "review")
       await page.screenshot({ path: resolve(out, "mobile-review.png") });
   }
@@ -151,6 +160,11 @@ try {
     page.getByText("Ready for farmer allocation in Phase 04."),
   ).toBeVisible();
   await capture("confirmed");
+  if (process.env.GRAMSETU_ALLOCATION_CHECK === "1") {
+    const { verifyAllocation } = await import("./allocation.mjs");
+    await verifyAllocation({ page, button, capture, login, logout, path });
+  }
+
   await logout();
   await login("buyer", "Buyer workspace");
   await page.goto(path);

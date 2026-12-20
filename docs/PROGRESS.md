@@ -101,3 +101,27 @@ Verified bd9a917, reviewed Phase 02 work, checked Git exclusions and scanned for
 | PYTHONPATH=backend .venv/bin/python scripts/check-demo-exposure.py | Exit 0. No matching local fixture credentials in repository inputs or built assets; production JS marker checks passed. |
 
 The 500 kg order at ₹20/kg stored 500,000 g and 2,000 paise/kg. PostgreSQL returned 1,000,000 paise (₹10,000) on submission and retained that gross on confirmation. The initial browser denial check matched Vite's HTML route and saw HTTP 200. Narrowing it to the versioned API path verified the actual 404. Reviewed the final form, list, review, confirmed, mobile and Hindi captures. The existing Starlette test-client deprecation warning remains. Compose startup, live hosted Supabase auth, physical devices and screen readers remain unverified. Phase 04 allocation requires explicit approval.
+Phase 03 approved and committed locally as `aa25256` after the Phase 04 baseline checks.
+
+## Phase 04 — verification complete, awaiting approval (2026-12-20)
+
+Verified Phase 02 commit 2330418. The Phase 03 baseline passed 45 backend tests, 13 frontend tests and three browser checks before local commit aa252566cf22d8d517021fba342c6c85d1d34371. Phase 04 remains in the working tree.
+
+**Implementation.** Coordinators can register growers, record commodity/grade capacity, apply a read-only proposal, save partial commitments, revise or release reservations and finalize exact demand coverage. Estimated costs, dated quotes, rejection and salvage inputs produce provisional farmer entitlements. Buyers see aggregate allocation progress.
+
+| Verification command | Result |
+|---|---|
+| .venv/bin/alembic -c backend/alembic.ini upgrade head and check | Exit 0 for the existing schema and fresh native PostgreSQL database. Revision 0004, no detected drift. |
+| PYTHONPATH=backend .venv/bin/python -m app.seed and PYTHONPATH=backend .venv/bin/pytest -q backend/tests | Exit 0. Final independent run on gs_phase04_dec20_verify passed 57 tests. Cross-order competition and cancellation versus commitment each produced one successful write and one conflict. Replay, injected rollback, foreign farmer IDs, buyer privacy, restricted admin and stale versions passed. An earlier rollback test expected an uncaught exception. The corrected test asserts the API's redacted 500 and verifies unchanged stock, version and audit history. |
+| .venv/bin/ruff check backend scripts and .venv/bin/ruff format --check backend scripts | Both exit 0. |
+| npm test --prefix frontend | Exit 0, 14 tests passed. |
+| npm run typecheck, lint and build --prefix frontend | Each exited 0. Vite warned about the 538.81 kB entry chunk and two removed Zod annotations. |
+| node frontend/checks/session.mjs and node frontend/checks/workspaces.mjs | Both exited 0 on Chromium. Session, tenant, keyboard, network failure, layout and axe checks passed. |
+| GRAMSETU_ALLOCATION_CHECK=1 node frontend/checks/orders.mjs | Exit 0 against the live API and PostgreSQL with regression artifacts redirected. Buyer submission, confirmation, reservation, sensitivity, saved estimate, finalization, account switching and release passed. English/Hindi screens passed overflow checks at 360, 390, 768, 1024 and 1440 px and automated axe checks on the captured desktop layouts. |
+| PYTHONPATH=backend .venv/bin/python scripts/check-demo-exposure.py | Exit 0. Local credential patterns and production bundle checks passed. |
+
+**Synthetic fixture results.** At 500 kg and ₹20/kg, gross was ₹10,000. With ₹1,500 farmer-borne costs, estimated net was ₹8,500, ₹8,000, ₹7,500 and −₹500 at 0%, 5%, 10% and 90% rejection respectively. Trader alternative was ₹8,000. Parity was 25 kg rejected. Full-acceptance grower shares were ₹2,550, ₹2,040, ₹1,700, ₹1,360 and ₹850. Negative proceeds required review. Three equal weights shared 100 paise as 34/33/33. With 400 kg available, the server returned a 100 kg shortage and rejected finalization.
+
+**Changed files.** Backend app/{allocation,economics,db,main,procurement,seed}.py, migration 0004_allocation_estimates.py, tests/{conftest,test_allocation,test_procurement}.py. Frontend src/api.ts, features/Farmers.tsx, features/orders/{Orders.tsx,data.ts}, features/allocation/{Allocation.tsx,Economics.tsx,data.ts,data.test.ts}, locales/index.ts, style.css and checks/{allocation,orders}.mjs. Updated README and docs/{API,BUSINESS_LOGIC,DATABASE,DECISIONS,DEMO,PROGRESS,SECURITY,TESTING,UI_INVENTORY}.md. Three synthetic screenshots are under docs/artifacts/phase04/.
+
+**Limits and next action.** Capacity is per farmer, commodity and grade, with no harvest calendar. Estimates assume full-demand dispatch. Physical-device and screen-reader checks, Compose startup and live hosted Supabase authentication remain unverified. The Starlette test-client deprecation warning remains. Proposed commit: feat: reserve farmer capacity and compare provisional order economics. Phase 05 requires explicit approval.

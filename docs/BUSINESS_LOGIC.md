@@ -20,3 +20,11 @@ Group accepted grams by farmer before distributing order gross. Multiply and div
 | CANCELLED | Any transition | Any actor | Rejected |
 
 Terms are fixed at submission. To change commercial terms, cancel and submit a new request. Submission requires delivery after the current Asia/Kolkata calendar date. Confirmation may occur through the delivery date. Payment is due on or after delivery. Confirmation records agreement to the specified terms. Allocation, payment and fulfilment require their own later operations.
+
+## Phase 04 reservations and estimates
+
+An active grower may reserve stock of the order's commodity and grade within their FPO. Available capacity for this order equals recorded availability less reservations on other orders. The proposal divides the lesser of total capacity and demand in proportion to eligible capacity, with largest remainders in grams and ascending farmer UUID ties. Reading or applying the suggestion in the editor reserves nothing. Saving replaces this order's commitments. Finalizing requires exact demand coverage. Revising or releasing a finalized allocation returns it to CONFIRMED unless the coordinator finalizes full coverage again. Ordinary cancellation requires zero reserved grams.
+
+A scenario projects dispatch of the entire confirmed demand. Expected rejection reduces accepted weight. Deduct farmer-borne costs once per category and responsible party. A nonzero salvage amount requires rejected weight and a documented basis. Quotes must match product, grade and full quantity and include today's Kolkata date in their inclusive validity interval. Show trader payment terms separately from the buyer due date. Compare net proceeds with half-up rounded trader gross. Percentage advantage uses trader proceeds as denominator and is unavailable for a rounded zero denominator. Parity is the maximum whole number of rejected grams still achieving trader gross with costs and salvage held fixed.
+
+For fully committed orders, distribute expected accepted grams over committed weights, gross paise over expected accepted grams, costs over committed grams and salvage over expected rejected grams. Each step conserves its rounded total. A signed negative provisional entitlement or aggregate marks the estimate for reconciliation. There is no payment posting in this workflow.

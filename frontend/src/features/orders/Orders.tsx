@@ -1,3 +1,4 @@
+import { AllocationPanel } from "../allocation/Allocation";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -53,7 +54,7 @@ export function OrderSummary(scope: Scope) {
         <ErrorState onRetry={() => void q.refetch()} />
       ) : (
         <div className="work-grid">
-          {(["REQUESTED", "CONFIRMED"] as const).map((s) => {
+          {(["REQUESTED", "CONFIRMED", "ALLOCATED"] as const).map((s) => {
             const row = q.data.find((r) => r.status === s);
             return (
               <div key={s}>
@@ -355,7 +356,7 @@ export function OrderDetail(scope: Scope) {
     ["payment", dates(o.payment_due)],
   ];
   const actions =
-    o.status === "CANCELLED"
+    o.status === "CANCELLED" || o.status === "ALLOCATED"
       ? []
       : scope.member.role === "coordinator" && o.status === "REQUESTED"
         ? ["confirm", "decline", "cancel"]
@@ -398,6 +399,16 @@ export function OrderDetail(scope: Scope) {
           <Alert>{t(errorKey(mutation.error))}</Alert>
         )}
       </Card>
+      {(o.status === "CONFIRMED" || o.status === "ALLOCATED") && (
+        <AllocationPanel
+          {...scope}
+          id={o.id}
+          product={o.product_id}
+          grade={o.grade}
+          requested={o.requested_g}
+          payment={dates(o.payment_due)}
+        />
+      )}
       <Card>
         <h2>{t("procurement:history")}</h2>
         {history.isPending ? (
@@ -406,8 +417,8 @@ export function OrderDetail(scope: Scope) {
           <ErrorState onRetry={() => void history.refetch()} />
         ) : (
           <ol>
-            {history.data.map((e) => (
-              <li key={e.action}>
+            {history.data.map((e, index) => (
+              <li key={e.action + index}>
                 <strong>{t("procurement:" + e.action)}</strong> ·{" "}
                 {formatDate(new Date(e.created_at))}
                 <p>

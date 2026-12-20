@@ -6,7 +6,15 @@ from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert
 
 from .config import Settings
-from .db import engine_for, farmers, memberships, organizations, products, suppliers
+from .db import (
+    availability,
+    engine_for,
+    farmers,
+    memberships,
+    organizations,
+    products,
+    suppliers,
+)
 from .security import ACCOUNTS, Identity, fixture_id
 
 
@@ -84,6 +92,16 @@ def seed(settings: Settings):
                         "display_name": f"Synthetic grower {number}",
                         "active": True,
                     },
+                )
+                db.execute(
+                    insert(availability)
+                    .values(
+                        farmer_id=fixture_id(f"farmer:{number}"),
+                        product_id=fixture_id("product:tomato"),
+                        grade="A",
+                        available_g=(150, 120, 100, 80, 50, 100)[number - 1] * 1000,
+                    )
+                    .on_conflict_do_nothing()
                 )
     finally:
         engine.dispose()
